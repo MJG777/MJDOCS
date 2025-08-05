@@ -97,10 +97,11 @@ const Header = ({ currentPage, setCurrentPage }) => {
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
       scrolled 
         ? 'bg-white/95 backdrop-blur-md shadow-lg border-b border-orange-100' 
-        : 'bg-white/90 shadow-sm border-b border-gray-100'
+        : 'bg-white shadow-sm border-b border-gray-100'
     }`}>
       <div className="max-w-6xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
+          {/* Logo */}
           <div className="flex items-center space-x-3 group">
             <div className="relative w-10 h-10 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600 rounded-xl flex items-center justify-center transform transition-all duration-300 group-hover:scale-110 group-hover:rotate-12">
               <div className="absolute inset-0 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600 rounded-xl blur opacity-75 group-hover:opacity-100 transition-opacity"></div>
@@ -114,37 +115,36 @@ const Header = ({ currentPage, setCurrentPage }) => {
             </div>
           </div>
           
-          <div className="flex items-center space-x-6">
-            <nav className="hidden md:flex items-center space-x-1">
-              {navigationItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => setCurrentPage(item.id)}
-                  className={`relative px-4 py-2 rounded-lg transition-all duration-300 group ${
-                    currentPage === item.id
-                      ? 'text-orange-600 bg-orange-50'
-                      : 'text-gray-600 hover:text-orange-600 hover:bg-orange-50/50'
-                  }`}
-                >
-                  <div className="flex items-center space-x-2">
-                    <item.icon className="w-4 h-4" />
-                    <span className="font-medium">{item.label}</span>
-                  </div>
-                  
-                  {/* Animated underline */}
-                  <div className={`absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-orange-400 to-pink-500 transform transition-transform duration-300 ${
-                    currentPage === item.id ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-75'
-                  }`}></div>
-                  
-                  {/* Hover glow effect */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-orange-400/10 to-pink-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                </button>
-              ))}
-            </nav>
-            
+          {/* Navigation Menu - Centered and Prominent */}
+          <nav className="flex items-center space-x-2">
+            {navigationItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setCurrentPage(item.id)}
+                className={`relative px-6 py-3 rounded-lg transition-all duration-300 group font-medium ${
+                  currentPage === item.id
+                    ? 'text-white bg-gradient-to-r from-orange-500 to-pink-500 shadow-lg'
+                    : 'text-gray-700 hover:text-white hover:bg-gradient-to-r hover:from-orange-400 hover:to-pink-400 hover:shadow-md'
+                }`}
+              >
+                <div className="flex items-center space-x-2">
+                  <item.icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </div>
+                
+                {/* Glow effect for active item */}
+                {currentPage === item.id && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 rounded-lg blur opacity-25 -z-10"></div>
+                )}
+              </button>
+            ))}
+          </nav>
+          
+          {/* Admin Login / User Info */}
+          <div className="flex items-center space-x-3">
             {user ? (
-              <div className="flex items-center space-x-3">
-                <Badge variant="secondary" className="bg-gradient-to-r from-orange-100 to-pink-100 text-orange-800 border-orange-200">
+              <>
+                <Badge variant="secondary" className="bg-gradient-to-r from-green-100 to-emerald-100 text-green-800 border-green-200 px-3 py-1">
                   <Shield className="w-3 h-3 mr-1" />
                   Admin
                 </Badge>
@@ -152,11 +152,11 @@ const Header = ({ currentPage, setCurrentPage }) => {
                   onClick={logout} 
                   variant="outline" 
                   size="sm"
-                  className="border-orange-200 text-orange-700 hover:bg-orange-50 hover:scale-105 transition-all duration-200"
+                  className="border-red-200 text-red-700 hover:bg-red-50 hover:scale-105 transition-all duration-200"
                 >
                   Logout
                 </Button>
-              </div>
+              </>
             ) : (
               <LoginDialog />
             )}
@@ -164,8 +164,9 @@ const Header = ({ currentPage, setCurrentPage }) => {
         </div>
       </div>
       
-      {/* 2D Line Effect */}
+      {/* Enhanced 2D Line Effect */}
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-400 to-transparent opacity-50"></div>
+      <div className="absolute bottom-0 left-1/4 right-1/4 h-px bg-gradient-to-r from-transparent via-pink-400 to-transparent opacity-30"></div>
     </header>
   );
 };
