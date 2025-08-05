@@ -116,7 +116,7 @@ const Header = ({ currentPage, setCurrentPage }) => {
           </div>
           
           {/* Navigation Menu - Centered and Prominent */}
-          <nav className="flex items-center space-x-2">
+          <nav className="hidden md:flex items-center space-x-2">
             {navigationItems.map((item) => (
               <button
                 key={item.id}
@@ -136,6 +136,23 @@ const Header = ({ currentPage, setCurrentPage }) => {
                 {currentPage === item.id && (
                   <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-pink-500 rounded-lg blur opacity-25 -z-10"></div>
                 )}
+              </button>
+            ))}
+          </nav>
+
+          {/* Mobile Navigation */}
+          <nav className="md:hidden flex items-center space-x-1">
+            {navigationItems.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => setCurrentPage(item.id)}
+                className={`relative p-2 rounded-lg transition-all duration-300 ${
+                  currentPage === item.id
+                    ? 'text-white bg-gradient-to-r from-orange-500 to-pink-500'
+                    : 'text-gray-700 hover:text-orange-600 hover:bg-orange-50'
+                }`}
+              >
+                <item.icon className="w-4 h-4" />
               </button>
             ))}
           </nav>
