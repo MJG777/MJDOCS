@@ -1,53 +1,631 @@
-import { useEffect } from "react";
-import "./App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React, { useState, useEffect } from 'react';
+import './App.css';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import axios from 'axios';
+import { Button } from './components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/ui/card';
+import { Input } from './components/ui/input';
+import { Label } from './components/ui/label';
+import { Alert, AlertDescription } from './components/ui/alert';
+import { Badge } from './components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
+import { Upload, Download, Trash2, Edit, FileText, Star, Users, Shield, Phone, Mail, MapPin } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
-const Home = () => {
-  const helloWorldApi = async () => {
+// Auth Context
+const AuthContext = React.createContext();
+
+const useAuth = () => {
+  const context = React.useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
+  return context;
+};
+
+const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem('token'));
+  
+  useEffect(() => {
+    if (token) {
+      // Set axios default header
+      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+    } else {
+      delete axios.defaults.headers.common['Authorization'];
+    }
+  }, [token]);
+  
+  const login = async (username, password) => {
     try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+      const response = await axios.post(`${API}/login`, { username, password });
+      const { access_token, user: userData } = response.data;
+      
+      setToken(access_token);
+      setUser(userData);
+      localStorage.setItem('token', access_token);
+      axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`;
+      
+      return { success: true };
+    } catch (error) {
+      return { success: false, error: error.response?.data?.detail || 'Login failed' };
     }
   };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
+  
+  const logout = () => {
+    setToken(null);
+    setUser(null);
+    localStorage.removeItem('token');
+    delete axios.defaults.headers.common['Authorization'];
+  };
+  
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+    <AuthContext.Provider value={{ user, token, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+// Header Component
+const Header = () => {
+  const { user, logout } = useAuth();
+  
+  return (
+    <header className="bg-white shadow-sm border-b border-gray-100">
+      <div className="max-w-6xl mx-auto px-6 py-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 bg-gradient-to-r from-orange-400 to-pink-500 rounded-lg flex items-center justify-center">
+              <FileText className="w-5 h-5 text-white" />
+            </div>
+            <h1 className="text-2xl font-bold text-gray-900">MJDOCS</h1>
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            <nav className="hidden md:flex items-center space-x-6">
+              <a href="#home" className="text-gray-600 hover:text-gray-900 transition-colors">Home</a>
+              <a href="#about" className="text-gray-600 hover:text-gray-900 transition-colors">About</a>
+              <a href="#contact" className="text-gray-600 hover:text-gray-900 transition-colors">Contact</a>
+              <a href="#privacy" className="text-gray-600 hover:text-gray-900 transition-colors">Privacy</a>
+            </nav>
+            
+            {user ? (
+              <div className="flex items-center space-x-3">
+                <Badge variant="secondary" className="bg-orange-100 text-orange-800">
+                  <Shield className="w-3 h-3 mr-1" />
+                  Admin
+                </Badge>
+                <Button 
+                  onClick={logout} 
+                  variant="outline" 
+                  size="sm"
+                  className="border-orange-200 text-orange-700 hover:bg-orange-50"
+                >
+                  Logout
+                </Button>
+              </div>
+            ) : (
+              <LoginDialog />
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+};
+
+// Login Dialog
+const LoginDialog = () => {
+  const [open, setOpen] = useState(false);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    
+    const result = await login(username, password);
+    
+    if (result.success) {
+      setOpen(false);
+      setUsername('');
+      setPassword('');
+    } else {
+      setError(result.error);
+    }
+    
+    setLoading(false);
+  };
+  
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="bg-orange-500 hover:bg-orange-600 text-white rounded-full px-6">
+          Admin Login
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Admin Login</DialogTitle>
+          <DialogDescription>
+            Enter your admin credentials to manage documents
+          </DialogDescription>
+        </DialogHeader>
+        
+        <form onSubmit={handleLogin} className="space-y-4">
+          {error && (
+            <Alert className="border-red-200 bg-red-50">
+              <AlertDescription className="text-red-800">{error}</AlertDescription>
+            </Alert>
+          )}
+          
+          <div className="space-y-2">
+            <Label htmlFor="username">Username</Label>
+            <Input
+              id="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Enter username"
+              disabled={loading}
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="password">Password</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter password"
+              disabled={loading}
+            />
+          </div>
+          
+          <Button 
+            type="submit" 
+            className="w-full bg-orange-500 hover:bg-orange-600" 
+            disabled={loading}
+          >
+            {loading ? 'Logging in...' : 'Login'}
+          </Button>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// Document Manager (Admin only)
+const DocumentManager = () => {
+  const [documents, setDocuments] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploadError, setUploadError] = useState('');
+  const { user } = useAuth();
+  
+  const fetchDocuments = async () => {
+    try {
+      const response = await axios.get(`${API}/documents`);
+      setDocuments(response.data);
+    } catch (error) {
+      console.error('Failed to fetch documents:', error);
+    }
+  };
+  
+  useEffect(() => {
+    fetchDocuments();
+  }, []);
+  
+  const handleUpload = async (e) => {
+    e.preventDefault();
+    if (!selectedFile) return;
+    
+    setUploading(true);
+    setUploadError('');
+    
+    try {
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      
+      await axios.post(`${API}/documents/upload`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      setSelectedFile(null);
+      await fetchDocuments();
+    } catch (error) {
+      setUploadError(error.response?.data?.detail || 'Upload failed');
+    }
+    
+    setUploading(false);
+  };
+  
+  const handleDelete = async (documentId) => {
+    if (!window.confirm('Are you sure you want to delete this document?')) return;
+    
+    try {
+      await axios.delete(`${API}/documents/${documentId}`);
+      await fetchDocuments();
+    } catch (error) {
+      alert('Delete failed: ' + (error.response?.data?.detail || error.message));
+    }
+  };
+  
+  const handleUpdate = async (documentId, file) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      await axios.put(`${API}/documents/${documentId}`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      
+      await fetchDocuments();
+    } catch (error) {
+      alert('Update failed: ' + (error.response?.data?.detail || error.message));
+    }
+  };
+  
+  if (!user || user.role !== 'admin') {
+    return null;
+  }
+  
+  return (
+    <Card className="mb-8">
+      <CardHeader>
+        <CardTitle className="flex items-center space-x-2">
+          <Upload className="w-5 h-5" />
+          <span>Document Manager</span>
+        </CardTitle>
+        <CardDescription>
+          Upload, edit, and manage documents (Admin only)
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleUpload} className="mb-6">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <Input
+                type="file"
+                onChange={(e) => setSelectedFile(e.target.files[0])}
+                disabled={uploading}
+                className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-medium file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100"
+              />
+            </div>
+            <Button 
+              type="submit" 
+              disabled={!selectedFile || uploading}
+              className="bg-orange-500 hover:bg-orange-600"
+            >
+              {uploading ? 'Uploading...' : 'Upload Document'}
+            </Button>
+          </div>
+          {uploadError && (
+            <Alert className="mt-4 border-red-200 bg-red-50">
+              <AlertDescription className="text-red-800">{uploadError}</AlertDescription>
+            </Alert>
+          )}
+        </form>
+        
+        {/* Document list for admin */}
+        <div className="space-y-4">
+          {documents.map((doc) => (
+            <div key={doc.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg bg-gray-50">
+              <div className="flex-1">
+                <h4 className="font-medium text-gray-900">{doc.original_filename}</h4>
+                <p className="text-sm text-gray-600">
+                  Size: {(doc.file_size / 1024 / 1024).toFixed(2)} MB • 
+                  Uploaded: {new Date(doc.uploaded_at).toLocaleDateString()}
+                </p>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => window.open(`${API}/documents/${doc.id}`, '_blank')}
+                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                >
+                  <Download className="w-4 h-4" />
+                </Button>
+                <input
+                  type="file"
+                  id={`update-${doc.id}`}
+                  className="hidden"
+                  onChange={(e) => {
+                    if (e.target.files[0]) {
+                      handleUpdate(doc.id, e.target.files[0]);
+                    }
+                  }}
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => document.getElementById(`update-${doc.id}`).click()}
+                  className="text-green-600 border-green-200 hover:bg-green-50"
+                >
+                  <Edit className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleDelete(doc.id)}
+                  className="text-red-600 border-red-200 hover:bg-red-50"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+// Public Document Viewer
+const PublicDocuments = () => {
+  const [documents, setDocuments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  
+  const fetchDocuments = async () => {
+    try {
+      const response = await axios.get(`${API}/documents`);
+      setDocuments(response.data);
+    } catch (error) {
+      console.error('Failed to fetch documents:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  useEffect(() => {
+    fetchDocuments();
+  }, []);
+  
+  const formatFileSize = (bytes) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+  
+  if (loading) {
+    return <div className="text-center py-8">Loading documents...</div>;
+  }
+  
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center space-x-2">
+          <FileText className="w-5 h-5" />
+          <span>Available Documents</span>
+        </CardTitle>
+        <CardDescription>
+          Browse and download available documents
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {documents.length === 0 ? (
+          <div className="text-center py-8 text-gray-500">
+            <FileText className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+            <p>No documents available yet</p>
+          </div>
+        ) : (
+          <div className="grid gap-4">
+            {documents.map((doc) => (
+              <div key={doc.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                <div className="flex-1">
+                  <h4 className="font-medium text-gray-900 mb-1">{doc.original_filename}</h4>
+                  <div className="flex flex-wrap gap-4 text-sm text-gray-600">
+                    <span>Size: {formatFileSize(doc.file_size)}</span>
+                    <span>Uploaded: {new Date(doc.uploaded_at).toLocaleDateString()}</span>
+                    <span>Type: {doc.content_type}</span>
+                  </div>
+                </div>
+                <Button
+                  onClick={() => window.open(`${API}/documents/${doc.id}`, '_blank')}
+                  className="bg-orange-500 hover:bg-orange-600 text-white"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Download
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+// Main App Pages
+const HomePage = () => {
+  const { user } = useAuth();
+  
+  return (
+    <div className="space-y-8">
+      {/* Hero Section */}
+      <section className="text-center py-16 bg-gradient-to-br from-orange-50 to-pink-50 rounded-2xl">
+        <div className="flex justify-center mb-6">
+          <Star className="w-12 h-12 text-orange-500 animate-pulse" />
+        </div>
+        <h1 className="text-5xl font-bold text-gray-900 mb-4">
+          Welcome to <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-pink-600">MJDOCS</span>
+        </h1>
+        <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+          Your secure document storage solution. Store, manage, and share documents with ease.
+          Admin controls for management, public access for viewing and downloading.
+        </p>
+        {!user && (
+          <div className="flex justify-center">
+            <LoginDialog />
+          </div>
+        )}
+      </section>
+      
+      {/* Admin Document Manager */}
+      <DocumentManager />
+      
+      {/* Public Documents */}
+      <PublicDocuments />
     </div>
   );
 };
 
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+const AboutPage = () => (
+  <div className="max-w-4xl mx-auto space-y-8">
+    <div className="text-center py-12">
+      <h1 className="text-4xl font-bold text-gray-900 mb-4">About MJDOCS</h1>
+      <p className="text-xl text-gray-600">Secure document management made simple</p>
     </div>
+    
+    <div className="grid md:grid-cols-3 gap-8">
+      <Card>
+        <CardHeader>
+          <Shield className="w-8 h-8 text-orange-500 mb-2" />
+          <CardTitle>Secure Storage</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-gray-600">Your documents are stored securely with admin-only upload and management capabilities.</p>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <Users className="w-8 h-8 text-orange-500 mb-2" />
+          <CardTitle>Public Access</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-gray-600">Anyone can view and download documents, making sharing easy and accessible.</p>
+        </CardContent>
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <FileText className="w-8 h-8 text-orange-500 mb-2" />
+          <CardTitle>All File Types</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-gray-600">Support for all document types and sizes, from PDFs to images and everything in between.</p>
+        </CardContent>
+      </Card>
+    </div>
+  </div>
+);
+
+const ContactPage = () => (
+  <div className="max-w-2xl mx-auto space-y-8">
+    <div className="text-center py-12">
+      <h1 className="text-4xl font-bold text-gray-900 mb-4">Contact Us</h1>
+      <p className="text-xl text-gray-600">Get in touch for support or questions</p>
+    </div>
+    
+    <Card>
+      <CardContent className="space-y-6 pt-6">
+        <div className="flex items-center space-x-4">
+          <Mail className="w-6 h-6 text-orange-500" />
+          <div>
+            <h3 className="font-semibold">Email</h3>
+            <p className="text-gray-600">support@mjdocs.com</p>
+          </div>
+        </div>
+        
+        <div className="flex items-center space-x-4">
+          <Phone className="w-6 h-6 text-orange-500" />
+          <div>
+            <h3 className="font-semibold">Phone</h3>
+            <p className="text-gray-600">+1 (555) 123-4567</p>
+          </div>
+        </div>
+        
+        <div className="flex items-center space-x-4">
+          <MapPin className="w-6 h-6 text-orange-500" />
+          <div>
+            <h3 className="font-semibold">Address</h3>
+            <p className="text-gray-600">123 Document St, File City, FC 12345</p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+);
+
+const PrivacyPage = () => (
+  <div className="max-w-4xl mx-auto space-y-8">
+    <div className="text-center py-12">
+      <h1 className="text-4xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
+      <p className="text-xl text-gray-600">How we protect and handle your data</p>
+    </div>
+    
+    <Card>
+      <CardContent className="prose prose-gray max-w-none pt-6">
+        <h2>Data Collection</h2>
+        <p>We collect only the necessary information to provide our document storage services, including uploaded files and basic usage statistics.</p>
+        
+        <h2>Data Usage</h2>
+        <p>Your documents are used solely for storage and sharing purposes as intended by the service. We do not analyze or use your document contents for any other purpose.</p>
+        
+        <h2>Data Security</h2>
+        <p>All documents are stored securely with admin-level access controls. Only authorized administrators can upload, edit, or delete documents.</p>
+        
+        <h2>Data Sharing</h2>
+        <p>Documents uploaded to the system are made available for public viewing and download as intended by the service design. We do not share your data with third parties.</p>
+        
+        <h2>Contact</h2>
+        <p>If you have any questions about this privacy policy, please contact us at support@mjdocs.com.</p>
+      </CardContent>
+    </Card>
+  </div>
+);
+
+// Main App Component
+function App() {
+  const [currentPage, setCurrentPage] = useState('home');
+  
+  const renderPage = () => {
+    switch (currentPage) {
+      case 'home': return <HomePage />;
+      case 'about': return <AboutPage />;
+      case 'contact': return <ContactPage />;
+      case 'privacy': return <PrivacyPage />;
+      default: return <HomePage />;
+    }
+  };
+  
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (['home', 'about', 'contact', 'privacy'].includes(hash)) {
+        setCurrentPage(hash);
+      }
+    };
+    
+    window.addEventListener('hashchange', handleHashChange);
+    handleHashChange(); // Initial load
+    
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+  
+  return (
+    <AuthProvider>
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <main className="max-w-6xl mx-auto px-6 py-8">
+          {renderPage()}
+        </main>
+        <footer className="bg-white border-t border-gray-200 mt-16">
+          <div className="max-w-6xl mx-auto px-6 py-8 text-center text-gray-600">
+            <p>&copy; 2024 MJDOCS. All rights reserved.</p>
+          </div>
+        </footer>
+      </div>
+    </AuthProvider>
   );
 }
 
