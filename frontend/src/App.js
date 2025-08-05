@@ -374,7 +374,7 @@ const DocumentManager = () => {
               <div className="flex-1">
                 <h4 className="font-medium text-gray-900">{doc.original_filename}</h4>
                 <p className="text-sm text-gray-600">
-                  Size: {(doc.file_size / 1024 / 1024).toFixed(2)} MB • 
+                  Size: {formatFileSize(doc.file_size)} • 
                   Uploaded: {new Date(doc.uploaded_at).toLocaleDateString()}
                 </p>
               </div>
