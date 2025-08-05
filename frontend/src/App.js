@@ -793,31 +793,55 @@ function App() {
     }
   };
   
-  useEffect(() => {
-    const handleHashChange = () => {
-      const hash = window.location.hash.replace('#', '');
-      if (['home', 'about', 'contact', 'privacy'].includes(hash)) {
-        setCurrentPage(hash);
-      }
-    };
-    
-    window.addEventListener('hashchange', handleHashChange);
-    handleHashChange(); // Initial load
-    
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
-  
   return (
     <AuthProvider>
-      <div className="min-h-screen bg-gray-50">
-        <Header />
-        <main className="max-w-6xl mx-auto px-6 py-8">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+        <Header currentPage={currentPage} setCurrentPage={setCurrentPage} />
+        
+        {/* Add padding for fixed header */}
+        <main className="pt-24 max-w-6xl mx-auto px-6 py-8">
           {renderPage()}
         </main>
-        <footer className="bg-white border-t border-gray-200 mt-16">
-          <div className="max-w-6xl mx-auto px-6 py-8 text-center text-gray-600">
-            <p>&copy; 2024 MJDOCS. All rights reserved.</p>
+        
+        <footer className="relative bg-white border-t border-gray-200 mt-16 overflow-hidden">
+          {/* Footer decoration lines */}
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-400 to-transparent"></div>
+          
+          <div className="max-w-6xl mx-auto px-6 py-12">
+            <div className="text-center">
+              <div className="flex justify-center items-center space-x-3 mb-6">
+                <div className="w-8 h-8 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600 rounded-lg flex items-center justify-center">
+                  <FileText className="w-4 h-4 text-white" />
+                </div>
+                <span className="text-2xl font-bold bg-gradient-to-r from-orange-600 via-pink-600 to-purple-600 bg-clip-text text-transparent">
+                  MJDOCS
+                </span>
+              </div>
+              
+              <p className="text-gray-600 mb-6">Secure document storage made simple</p>
+              
+              {/* Footer navigation */}
+              <div className="flex justify-center space-x-8 text-sm text-gray-500 mb-6">
+                {['Home', 'About', 'Contact', 'Privacy'].map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => setCurrentPage(item.toLowerCase())}
+                    className="hover:text-orange-600 transition-colors"
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+              
+              <div className="border-t border-gray-200 pt-6">
+                <p className="text-gray-500">&copy; 2024 MJDOCS. All rights reserved.</p>
+              </div>
+            </div>
           </div>
+          
+          {/* Decorative elements */}
+          <div className="absolute bottom-4 left-8 w-16 h-px bg-gradient-to-r from-orange-300 to-transparent opacity-50"></div>
+          <div className="absolute bottom-4 right-8 w-16 h-px bg-gradient-to-l from-pink-300 to-transparent opacity-50"></div>
         </footer>
       </div>
     </AuthProvider>
