@@ -499,36 +499,176 @@ const PublicDocuments = () => {
   );
 };
 
-// Main App Pages
+// Main App Pages with Scroll Animations
 const HomePage = () => {
   const { user } = useAuth();
+  const [isVisible, setIsVisible] = useState(false);
+  const [documentsCount, setDocumentsCount] = useState(0);
+  
+  useEffect(() => {
+    setIsVisible(true);
+    
+    // Fetch documents count for animation
+    const fetchCount = async () => {
+      try {
+        const response = await axios.get(`${API}/documents`);
+        setDocumentsCount(response.data.length);
+      } catch (error) {
+        console.error('Failed to fetch documents count:', error);
+      }
+    };
+    
+    fetchCount();
+  }, []);
   
   return (
-    <div className="space-y-8">
-      {/* Hero Section */}
-      <section className="text-center py-16 bg-gradient-to-br from-orange-50 to-pink-50 rounded-2xl">
-        <div className="flex justify-center mb-6">
-          <Star className="w-12 h-12 text-orange-500 animate-pulse" />
+    <div className="space-y-12 pt-4">
+      {/* Hero Section with Parallax */}
+      <section className={`relative py-20 px-8 bg-gradient-to-br from-orange-50 via-pink-50 to-purple-50 rounded-3xl overflow-hidden transform transition-all duration-1000 ${
+        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
+      }`}>
+        {/* Animated Background Lines */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-10 left-10 w-32 h-px bg-gradient-to-r from-orange-300 to-transparent animate-pulse"></div>
+          <div className="absolute top-20 right-20 w-24 h-px bg-gradient-to-l from-pink-300 to-transparent animate-pulse delay-300"></div>
+          <div className="absolute bottom-20 left-1/4 w-40 h-px bg-gradient-to-r from-purple-300 to-transparent animate-pulse delay-700"></div>
+          <div className="absolute bottom-10 right-10 w-28 h-px bg-gradient-to-l from-orange-300 to-transparent animate-pulse delay-1000"></div>
+          
+          {/* Floating geometric shapes */}
+          <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-orange-400 rounded-full animate-bounce delay-500"></div>
+          <div className="absolute top-1/3 right-1/3 w-3 h-3 bg-pink-400 rounded-full animate-bounce delay-700"></div>
+          <div className="absolute bottom-1/4 left-1/3 w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-1000"></div>
         </div>
-        <h1 className="text-5xl font-bold text-gray-900 mb-4">
-          Welcome to <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-pink-600">MJDOCS</span>
-        </h1>
-        <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-          Your secure document storage solution. Store, manage, and share documents with ease.
-          Admin controls for management, public access for viewing and downloading.
-        </p>
-        {!user && (
-          <div className="flex justify-center">
-            <LoginDialog />
+        
+        <div className="relative text-center max-w-4xl mx-auto">
+          <div className="flex justify-center mb-8">
+            <div className="relative">
+              <Star className="w-16 h-16 text-orange-500 animate-pulse" />
+              <div className="absolute inset-0 w-16 h-16 bg-orange-500/20 rounded-full animate-ping"></div>
+            </div>
           </div>
-        )}
+          
+          <h1 className={`text-6xl md:text-7xl font-bold mb-6 transform transition-all duration-1000 delay-300 ${
+            isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
+          }`}>
+            Welcome to{' '}
+            <span className="relative">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-pink-600 to-purple-600 animate-gradient">
+                MJDOCS
+              </span>
+              <div className="absolute -bottom-2 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-pink-600 to-purple-600 transform scale-x-0 animate-scale-x delay-1000"></div>
+            </span>
+          </h1>
+          
+          <p className={`text-xl text-gray-600 mb-10 max-w-3xl mx-auto leading-relaxed transform transition-all duration-1000 delay-500 ${
+            isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
+          }`}>
+            Your secure document storage solution. Store, manage, and share documents with ease.
+            Admin controls for management, public access for viewing and downloading.
+          </p>
+          
+          {/* Stats Counter */}
+          <div className={`flex justify-center items-center space-x-8 mb-10 transform transition-all duration-1000 delay-700 ${
+            isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
+          }`}>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-orange-600 mb-1">
+                <CountUp end={documentsCount} duration={2} delay={1} />
+              </div>
+              <div className="text-sm text-gray-600">Documents</div>
+            </div>
+            <div className="w-px h-12 bg-gradient-to-b from-transparent via-gray-300 to-transparent"></div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-pink-600 mb-1">100%</div>
+              <div className="text-sm text-gray-600">Secure</div>
+            </div>
+            <div className="w-px h-12 bg-gradient-to-b from-transparent via-gray-300 to-transparent"></div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-purple-600 mb-1">24/7</div>
+              <div className="text-sm text-gray-600">Available</div>
+            </div>
+          </div>
+          
+          {!user && (
+            <div className={`transform transition-all duration-1000 delay-1000 ${
+              isVisible ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-10 opacity-0 scale-95'
+            }`}>
+              <LoginDialog />
+            </div>
+          )}
+        </div>
       </section>
       
-      {/* Admin Document Manager */}
-      <DocumentManager />
+      {/* Admin Document Manager with Scroll Trigger */}
+      <ScrollReveal>
+        <DocumentManager />
+      </ScrollReveal>
       
-      {/* Public Documents */}
-      <PublicDocuments />
+      {/* Public Documents with Scroll Trigger */}
+      <ScrollReveal delay={200}>
+        <PublicDocuments />
+      </ScrollReveal>
+    </div>
+  );
+};
+
+// Simple Counter Component
+const CountUp = ({ end, duration, delay }) => {
+  const [count, setCount] = useState(0);
+  
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const increment = end / (duration * 60);
+      const interval = setInterval(() => {
+        setCount(prev => {
+          const next = prev + increment;
+          if (next >= end) {
+            clearInterval(interval);
+            return end;
+          }
+          return next;
+        });
+      }, 1000 / 60);
+      
+      return () => clearInterval(interval);
+    }, delay * 1000);
+    
+    return () => clearTimeout(timer);
+  }, [end, duration, delay]);
+  
+  return Math.floor(count);
+};
+
+// Scroll Reveal Component
+const ScrollReveal = ({ children, delay = 0 }) => {
+  const [isVisible, setIsVisible] = useState(false);
+  const ref = useRef(null);
+  
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => setIsVisible(true), delay);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    
+    if (ref.current) observer.observe(ref.current);
+    
+    return () => observer.disconnect();
+  }, [delay]);
+  
+  return (
+    <div
+      ref={ref}
+      className={`transform transition-all duration-700 ${
+        isVisible 
+          ? 'translate-y-0 opacity-100' 
+          : 'translate-y-8 opacity-0'
+      }`}
+    >
+      {children}
     </div>
   );
 };
