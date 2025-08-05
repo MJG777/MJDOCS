@@ -673,111 +673,163 @@ const ScrollReveal = ({ children, delay = 0 }) => {
   );
 };
 
-const AboutPage = () => (
-  <div className="max-w-4xl mx-auto space-y-8">
-    <div className="text-center py-12">
-      <h1 className="text-4xl font-bold text-gray-900 mb-4">About MJDOCS</h1>
-      <p className="text-xl text-gray-600">Secure document management made simple</p>
-    </div>
-    
-    <div className="grid md:grid-cols-3 gap-8">
-      <Card>
-        <CardHeader>
-          <Shield className="w-8 h-8 text-orange-500 mb-2" />
-          <CardTitle>Secure Storage</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-600">Your documents are stored securely with admin-only upload and management capabilities.</p>
-        </CardContent>
-      </Card>
+const AboutPage = () => {
+  const [isVisible, setIsVisible] = useState(false);
+  
+  useEffect(() => {
+    setIsVisible(true);
+  }, []);
+  
+  return (
+    <div className="max-w-4xl mx-auto space-y-12 pt-4">
+      <ScrollReveal>
+        <div className="text-center py-12">
+          <h1 className={`text-5xl font-bold mb-4 transform transition-all duration-1000 ${
+            isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
+          }`}>
+            About <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-pink-600 to-purple-600">MJDOCS</span>
+          </h1>
+          <div className="w-24 h-1 bg-gradient-to-r from-orange-400 to-pink-500 mx-auto rounded-full mb-6"></div>
+          <p className="text-xl text-gray-600">Secure document management made simple</p>
+        </div>
+      </ScrollReveal>
       
-      <Card>
-        <CardHeader>
-          <Users className="w-8 h-8 text-orange-500 mb-2" />
-          <CardTitle>Public Access</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-600">Anyone can view and download documents, making sharing easy and accessible.</p>
-        </CardContent>
-      </Card>
+      <div className="grid md:grid-cols-3 gap-8">
+        {[
+          { icon: Shield, title: 'Secure Storage', desc: 'Your documents are stored securely with admin-only upload and management capabilities.', color: 'orange' },
+          { icon: Users, title: 'Public Access', desc: 'Anyone can view and download documents, making sharing easy and accessible.', color: 'pink' },
+          { icon: FileText, title: 'All File Types', desc: 'Support for all document types and sizes, from PDFs to images and everything in between.', color: 'purple' }
+        ].map((feature, index) => (
+          <ScrollReveal key={index} delay={index * 100}>
+            <Card className="card-hover group">
+              <CardHeader className="text-center">
+                <div className={`w-16 h-16 mx-auto mb-4 bg-gradient-to-r ${
+                  feature.color === 'orange' ? 'from-orange-400 to-orange-600' :
+                  feature.color === 'pink' ? 'from-pink-400 to-pink-600' :
+                  'from-purple-400 to-purple-600'
+                } rounded-full flex items-center justify-center transform transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12`}>
+                  <feature.icon className="w-8 h-8 text-white" />
+                </div>
+                <CardTitle className="text-xl font-bold">{feature.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 text-center leading-relaxed">{feature.desc}</p>
+              </CardContent>
+            </Card>
+          </ScrollReveal>
+        ))}
+      </div>
       
-      <Card>
-        <CardHeader>
-          <FileText className="w-8 h-8 text-orange-500 mb-2" />
-          <CardTitle>All File Types</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-600">Support for all document types and sizes, from PDFs to images and everything in between.</p>
-        </CardContent>
-      </Card>
+      <ScrollReveal delay={400}>
+        <div className="bg-gradient-to-r from-orange-50 via-pink-50 to-purple-50 rounded-3xl p-8 text-center">
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Why Choose MJDOCS?</h2>
+          <p className="text-gray-600 leading-relaxed max-w-2xl mx-auto">
+            Built with modern technology and security in mind, MJDOCS provides a seamless 
+            experience for document storage and sharing. Whether you're an admin managing 
+            files or a visitor downloading documents, our platform ensures speed, security, 
+            and simplicity.
+          </p>
+        </div>
+      </ScrollReveal>
     </div>
-  </div>
-);
+  );
+};
 
-const ContactPage = () => (
-  <div className="max-w-2xl mx-auto space-y-8">
-    <div className="text-center py-12">
-      <h1 className="text-4xl font-bold text-gray-900 mb-4">Contact Us</h1>
-      <p className="text-xl text-gray-600">Get in touch for support or questions</p>
+const ContactPage = () => {
+  const [isVisible, setIsVisible] = useState(false);
+  
+  useEffect(() => {
+    setIsVisible(true);
+  }, []);
+  
+  return (
+    <div className="max-w-2xl mx-auto space-y-12 pt-4">
+      <ScrollReveal>
+        <div className="text-center py-12">
+          <h1 className={`text-5xl font-bold mb-4 transform transition-all duration-1000 ${
+            isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
+          }`}>
+            Contact <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-pink-600 to-purple-600">Us</span>
+          </h1>
+          <div className="w-24 h-1 bg-gradient-to-r from-orange-400 to-pink-500 mx-auto rounded-full mb-6"></div>
+          <p className="text-xl text-gray-600">Get in touch for support or questions</p>
+        </div>
+      </ScrollReveal>
+      
+      <ScrollReveal delay={200}>
+        <Card className="card-hover">
+          <CardContent className="space-y-8 pt-8">
+            {[
+              { icon: Mail, title: 'Email', info: 'support@mjdocs.com', color: 'orange' },
+              { icon: Phone, title: 'Phone', info: '+1 (555) 123-4567', color: 'pink' },
+              { icon: MapPin, title: 'Address', info: '123 Document St, File City, FC 12345', color: 'purple' }
+            ].map((contact, index) => (
+              <div key={index} className="flex items-center space-x-6 group">
+                <div className={`w-12 h-12 bg-gradient-to-r ${
+                  contact.color === 'orange' ? 'from-orange-400 to-orange-600' :
+                  contact.color === 'pink' ? 'from-pink-400 to-pink-600' :
+                  'from-purple-400 to-purple-600'
+                } rounded-full flex items-center justify-center transform transition-transform duration-300 group-hover:scale-110`}>
+                  <contact.icon className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-lg text-gray-900">{contact.title}</h3>
+                  <p className="text-gray-600">{contact.info}</p>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </ScrollReveal>
     </div>
-    
-    <Card>
-      <CardContent className="space-y-6 pt-6">
-        <div className="flex items-center space-x-4">
-          <Mail className="w-6 h-6 text-orange-500" />
-          <div>
-            <h3 className="font-semibold">Email</h3>
-            <p className="text-gray-600">support@mjdocs.com</p>
-          </div>
-        </div>
-        
-        <div className="flex items-center space-x-4">
-          <Phone className="w-6 h-6 text-orange-500" />
-          <div>
-            <h3 className="font-semibold">Phone</h3>
-            <p className="text-gray-600">+1 (555) 123-4567</p>
-          </div>
-        </div>
-        
-        <div className="flex items-center space-x-4">
-          <MapPin className="w-6 h-6 text-orange-500" />
-          <div>
-            <h3 className="font-semibold">Address</h3>
-            <p className="text-gray-600">123 Document St, File City, FC 12345</p>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  </div>
-);
+  );
+};
 
-const PrivacyPage = () => (
-  <div className="max-w-4xl mx-auto space-y-8">
-    <div className="text-center py-12">
-      <h1 className="text-4xl font-bold text-gray-900 mb-4">Privacy Policy</h1>
-      <p className="text-xl text-gray-600">How we protect and handle your data</p>
+const PrivacyPage = () => {
+  const [isVisible, setIsVisible] = useState(false);
+  
+  useEffect(() => {
+    setIsVisible(true);
+  }, []);
+  
+  return (
+    <div className="max-w-4xl mx-auto space-y-12 pt-4">
+      <ScrollReveal>
+        <div className="text-center py-12">
+          <h1 className={`text-5xl font-bold mb-4 transform transition-all duration-1000 ${
+            isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
+          }`}>
+            Privacy <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 via-pink-600 to-purple-600">Policy</span>
+          </h1>
+          <div className="w-24 h-1 bg-gradient-to-r from-orange-400 to-pink-500 mx-auto rounded-full mb-6"></div>
+          <p className="text-xl text-gray-600">How we protect and handle your data</p>
+        </div>
+      </ScrollReveal>
+      
+      <ScrollReveal delay={200}>
+        <Card className="card-hover">
+          <CardContent className="prose prose-gray max-w-none pt-8 space-y-8">
+            {[
+              { title: 'Data Collection', content: 'We collect only the necessary information to provide our document storage services, including uploaded files and basic usage statistics.' },
+              { title: 'Data Usage', content: 'Your documents are used solely for storage and sharing purposes as intended by the service. We do not analyze or use your document contents for any other purpose.' },
+              { title: 'Data Security', content: 'All documents are stored securely with admin-level access controls. Only authorized administrators can upload, edit, or delete documents.' },
+              { title: 'Data Sharing', content: 'Documents uploaded to the system are made available for public viewing and download as intended by the service design. We do not share your data with third parties.' },
+              { title: 'Contact', content: 'If you have any questions about this privacy policy, please contact us at support@mjdocs.com.' }
+            ].map((section, index) => (
+              <div key={index} className="group">
+                <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center">
+                  <div className="w-1 h-8 bg-gradient-to-b from-orange-400 to-pink-500 rounded-full mr-4"></div>
+                  {section.title}
+                </h2>
+                <p className="text-gray-600 leading-relaxed pl-6">{section.content}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </ScrollReveal>
     </div>
-    
-    <Card>
-      <CardContent className="prose prose-gray max-w-none pt-6">
-        <h2>Data Collection</h2>
-        <p>We collect only the necessary information to provide our document storage services, including uploaded files and basic usage statistics.</p>
-        
-        <h2>Data Usage</h2>
-        <p>Your documents are used solely for storage and sharing purposes as intended by the service. We do not analyze or use your document contents for any other purpose.</p>
-        
-        <h2>Data Security</h2>
-        <p>All documents are stored securely with admin-level access controls. Only authorized administrators can upload, edit, or delete documents.</p>
-        
-        <h2>Data Sharing</h2>
-        <p>Documents uploaded to the system are made available for public viewing and download as intended by the service design. We do not share your data with third parties.</p>
-        
-        <h2>Contact</h2>
-        <p>If you have any questions about this privacy policy, please contact us at support@mjdocs.com.</p>
-      </CardContent>
-    </Card>
-  </div>
-);
+  );
+};
 
 // Main App Component
 function App() {
