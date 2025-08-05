@@ -201,7 +201,8 @@ const LoginDialog = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-orange-500 hover:bg-orange-600 text-white rounded-full px-6">
+        <Button className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white rounded-lg px-6 py-3 font-medium shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200">
+          <Shield className="w-4 h-4 mr-2" />
           Admin Login
         </Button>
       </DialogTrigger>
