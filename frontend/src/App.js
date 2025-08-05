@@ -58,6 +58,8 @@ const AuthProvider = ({ children }) => {
     setUser(null);
     localStorage.removeItem('token');
     delete axios.defaults.headers.common['Authorization'];
+    // Force a page refresh to ensure UI state is completely reset
+    window.location.reload();
   };
   
   return (
