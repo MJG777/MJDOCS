@@ -70,31 +70,81 @@ const AuthProvider = ({ children }) => {
 };
 
 // Header Component
-const Header = () => {
+const Header = ({ currentPage, setCurrentPage }) => {
   const { user, logout } = useAuth();
+  const [scrolled, setScrolled] = useState(false);
+  
+  useEffect(() => {
+    const handleScroll = () => {
+      const isScrolled = window.scrollY > 10;
+      if (isScrolled !== scrolled) {
+        setScrolled(isScrolled);
+      }
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [scrolled]);
+  
+  const navigationItems = [
+    { id: 'home', label: 'Home', icon: FileText },
+    { id: 'about', label: 'About', icon: Users },
+    { id: 'contact', label: 'Contact', icon: Phone },
+    { id: 'privacy', label: 'Privacy', icon: Shield }
+  ];
   
   return (
-    <header className="bg-white shadow-sm border-b border-gray-100">
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      scrolled 
+        ? 'bg-white/95 backdrop-blur-md shadow-lg border-b border-orange-100' 
+        : 'bg-white/90 shadow-sm border-b border-gray-100'
+    }`}>
       <div className="max-w-6xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-gradient-to-r from-orange-400 to-pink-500 rounded-lg flex items-center justify-center">
-              <FileText className="w-5 h-5 text-white" />
+          <div className="flex items-center space-x-3 group">
+            <div className="relative w-10 h-10 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600 rounded-xl flex items-center justify-center transform transition-all duration-300 group-hover:scale-110 group-hover:rotate-12">
+              <div className="absolute inset-0 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600 rounded-xl blur opacity-75 group-hover:opacity-100 transition-opacity"></div>
+              <FileText className="relative w-5 h-5 text-white" />
             </div>
-            <h1 className="text-2xl font-bold text-gray-900">MJDOCS</h1>
+            <div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-orange-600 via-pink-600 to-purple-600 bg-clip-text text-transparent">
+                MJDOCS
+              </h1>
+              <div className="h-0.5 bg-gradient-to-r from-orange-400 to-pink-500 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
+            </div>
           </div>
           
-          <div className="flex items-center space-x-4">
-            <nav className="hidden md:flex items-center space-x-6">
-              <a href="#home" className="text-gray-600 hover:text-gray-900 transition-colors">Home</a>
-              <a href="#about" className="text-gray-600 hover:text-gray-900 transition-colors">About</a>
-              <a href="#contact" className="text-gray-600 hover:text-gray-900 transition-colors">Contact</a>
-              <a href="#privacy" className="text-gray-600 hover:text-gray-900 transition-colors">Privacy</a>
+          <div className="flex items-center space-x-6">
+            <nav className="hidden md:flex items-center space-x-1">
+              {navigationItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setCurrentPage(item.id)}
+                  className={`relative px-4 py-2 rounded-lg transition-all duration-300 group ${
+                    currentPage === item.id
+                      ? 'text-orange-600 bg-orange-50'
+                      : 'text-gray-600 hover:text-orange-600 hover:bg-orange-50/50'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2">
+                    <item.icon className="w-4 h-4" />
+                    <span className="font-medium">{item.label}</span>
+                  </div>
+                  
+                  {/* Animated underline */}
+                  <div className={`absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-orange-400 to-pink-500 transform transition-transform duration-300 ${
+                    currentPage === item.id ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-75'
+                  }`}></div>
+                  
+                  {/* Hover glow effect */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-orange-400/10 to-pink-500/10 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                </button>
+              ))}
             </nav>
             
             {user ? (
               <div className="flex items-center space-x-3">
-                <Badge variant="secondary" className="bg-orange-100 text-orange-800">
+                <Badge variant="secondary" className="bg-gradient-to-r from-orange-100 to-pink-100 text-orange-800 border-orange-200">
                   <Shield className="w-3 h-3 mr-1" />
                   Admin
                 </Badge>
@@ -102,7 +152,7 @@ const Header = () => {
                   onClick={logout} 
                   variant="outline" 
                   size="sm"
-                  className="border-orange-200 text-orange-700 hover:bg-orange-50"
+                  className="border-orange-200 text-orange-700 hover:bg-orange-50 hover:scale-105 transition-all duration-200"
                 >
                   Logout
                 </Button>
@@ -113,6 +163,9 @@ const Header = () => {
           </div>
         </div>
       </div>
+      
+      {/* 2D Line Effect */}
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-400 to-transparent opacity-50"></div>
     </header>
   );
 };
